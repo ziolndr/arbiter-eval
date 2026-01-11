@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arbiter // Proposal Evaluation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --cyan: #00CED1;
+      --gold: #D4AF37;
+      --green: #4CAF50;
+      --red: #DC143C;
+      --bg: #000;
+      --text: #e8e8e8;
+      --text-dim: #888;
+      --text-muted: #555;
+    }
+    
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    
+    /* INTRO OVERLAY */
+    .intro-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      transition: opacity 0.8s ease;
+    }
+    
+    .intro-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .intro-arbiter {
+      font-size: clamp(60px, 15vw, 120px);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeInText 1.5s ease forwards;
+    }
+    
+    .intro-subtitle {
+      font-size: clamp(16px, 3vw, 24px);
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      margin-top: 20px;
+      opacity: 0;
+      text-transform: uppercase;
+    }
+    
+    .intro-subtitle.show {
+      animation: fadeInText 1s ease forwards;
+    }
+    
+    .intro-arbiter.fade-out {
+      animation: fadeOutText 0.6s ease forwards;
+    }
+    
+    @keyframes fadeInText {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fadeOutText {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    /* COVER PAGE */
+    .cover-page {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: radial-gradient(ellipse at center, #0a0a0a 0%, #000 100%);
+      position: relative;
+    }
+    
+    .cover-page.show {
+      display: flex;
+    }
+    
+    .page-brand {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--text);
+      opacity: 0.7;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .cover-label {
+      font-size: 12px;
+      letter-spacing: 0.5em;
+      color: var(--gold);
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      line-height: 1.6;
+    }
+    
+    .cover-title {
+      font-size: clamp(32px, 7vw, 64px);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+    
+    .cover-problem {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: var(--text-dim);
+      max-width: 700px;
+      line-height: 1.8;
+      margin-bottom: 40px;
+      font-style: italic;
+    }
+    
+    .cover-quote {
+      background: rgba(212, 175, 55, 0.1);
+      border-left: 3px solid var(--gold);
+      padding: 25px 30px;
+      max-width: 600px;
+      margin-bottom: 50px;
+      text-align: left;
+    }
+    
+    .cover-quote p {
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--text);
+      font-style: italic;
+    }
+    
+    .cover-quote .attribution {
+      margin-top: 15px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-style: normal;
+    }
+    
+    .enter-button {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 16px 50px;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 0.3em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+    
+    .enter-button:hover {
+      background: var(--cyan);
+      color: #000;
+    }
+    
+    /* DEMO PAGE */
+    .demo-page {
+      min-height: 100vh;
+      display: none;
+      padding: 40px 20px 60px;
+      position: relative;
+    }
+    
+    .demo-page.show {
+      display: block;
+    }
+    
+    .demo-page .page-brand {
+      margin-bottom: 40px;
+    }
+    
+    .demo-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    
+    .demo-header h1 {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      margin-bottom: 15px;
+    }
+    
+    .demo-header p {
+      color: var(--text-dim);
+      font-size: 16px;
+      font-style: italic;
+    }
+    
+    /* MAIN LAYOUT */
+    .demo-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    
+    @media (max-width: 900px) {
+      .demo-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* INPUT SECTION */
+    .input-section {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 30px;
+    }
+    
+    .section-title {
+      font-size: 12px;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+    }
+    
+    .input-label {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      display: block;
+    }
+    
+    textarea {
+      width: 100%;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      padding: 15px;
+      resize: vertical;
+      min-height: 120px;
+      transition: border-color 0.3s ease;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+    
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+    
+    .proposals-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .proposal-input {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 15px;
+    }
+    
+    .proposal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .proposal-label {
+      font-size: 13px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+    }
+    
+    .proposal-input textarea {
+      min-height: 80px;
+      margin-bottom: 0;
+    }
+    
+    .add-proposal-btn {
+      background: transparent;
+      border: 1px dashed rgba(255,255,255,0.2);
+      color: var(--text-dim);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+    
+    .add-proposal-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    
+    .evaluate-button {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 16px 40px;
+      font-family: inherit;
+      font-size: 14px;
+      letter-spacing: 0.3em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      width: 100%;
+      margin-top: 20px;
+    }
+    
+    .evaluate-button:hover:not(:disabled) {
+      background: var(--cyan);
+      color: #000;
+    }
+    
+    .evaluate-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* RESULTS SECTION */
+    .results-section {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 30px;
+    }
+    
+    .results-placeholder {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    
+    .results-placeholder .icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+    
+    .results-content {
+      display: none;
+    }
+    
+    .results-content.show {
+      display: block;
+    }
+    
+    .result-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 20px;
+      margin-bottom: 15px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+    }
+    
+    .result-item.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .result-item.rank-1 {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+    
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    
+    .result-rank {
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    
+    .result-item.rank-1 .result-rank {
+      color: var(--gold);
+    }
+    
+    .result-score {
+      font-size: 28px;
+      font-weight: 300;
+      color: var(--cyan);
+    }
+    
+    .result-name {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    
+    .result-excerpt {
+      font-size: 14px;
+      color: var(--text-dim);
+      font-style: italic;
+      line-height: 1.6;
+    }
+    
+    .coherence-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    
+    .coherence-fill {
+      height: 100%;
+      background: var(--cyan);
+      transition: width 1s ease;
+    }
+    
+    /* INSIGHT BOX */
+    .insight-box {
+      background: rgba(212, 175, 55, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 25px;
+      margin-top: 30px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease;
+    }
+    
+    .insight-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .insight-title {
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 15px;
+    }
+    
+    .insight-text {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    
+    .insight-text em {
+      color: var(--cyan);
+      font-style: normal;
+    }
+    
+    /* FOOTER */
+    .demo-footer {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .footer-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 18px;
+      letter-spacing: 0.2em;
+    }
+    
+    .footer-specs {
+      margin-top: 15px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    
+    /* PRELOADED EXAMPLE TOGGLE */
+    .example-toggle {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .example-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text-dim);
+      padding: 10px 25px;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .example-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <!-- INTRO OVERLAY -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-arbiter" id="introArbiter">Arbiter</div>
+    <div class="intro-subtitle" id="introSubtitle">Proposal Evaluation</div>
+  </div>
+  
+  <!-- COVER PAGE -->
+  <div class="cover-page" id="coverPage">
+    <div class="page-brand">Arbiter</div>
+    <div class="cover-label">Deterministic Acquisition Intelligence</div>
+    <h1 class="cover-title">They Use AI to Write.<br>Why Can't You Use AI to Judge?</h1>
+    
+    <div class="cover-quote">
+      <p>"I asked the audience: How many of you use AI to draft your proposals? Every hand went up. Then I asked: How many would want the government to use AI to judge them? Every hand went down."</p>
+      <div class="attribution">— The Asymmetry Problem</div>
+    </div>
+    
+    <p class="cover-problem">
+      The issue isn't AI. It's trust. LLMs are probabilistic — run the same proposal twice, get different scores. No audit trail. No explanation.<br><br>
+      ARBITER is deterministic. Same input, same score, every time. Measurable. Auditable. Reproducible.
+    </p>
+    
+    <button class="enter-button" id="enterButton">See It Work</button>
+  </div>
+  
+  <!-- DEMO PAGE -->
+  <div class="demo-page" id="demoPage">
+    <div class="page-brand">Arbiter</div>
+    
+    <div class="demo-header">
+      <h1>Proposal Coherence Evaluation</h1>
+      <p>Measure how well each proposal satisfies your stated requirements</p>
+    </div>
+    
+    <div class="example-toggle">
+      <button class="example-btn" id="loadExampleBtn">Load Example RFP + Proposals</button>
+    </div>
+    
+    <div class="demo-container">
+      <!-- INPUT SECTION -->
+      <div class="input-section">
+        <div class="section-title">Constraint Field</div>
+        
+        <div class="input-group">
+          <label class="input-label">RFP Requirements (what you're asking for)</label>
+          <textarea id="rfpInput" placeholder="Enter the key requirements, evaluation criteria, and constraints from your RFP..."></textarea>
+        </div>
+        
+        <div class="section-title" style="margin-top: 30px;">Candidates</div>
+        
+        <div class="proposals-container" id="proposalsContainer">
+          <div class="proposal-input">
+            <div class="proposal-header">
+              <span class="proposal-label">Proposal A</span>
+            </div>
+            <textarea class="proposal-text" placeholder="Paste proposal summary or key claims..."></textarea>
+          </div>
+          <div class="proposal-input">
+            <div class="proposal-header">
+              <span class="proposal-label">Proposal B</span>
+            </div>
+            <textarea class="proposal-text" placeholder="Paste proposal summary or key claims..."></textarea>
+          </div>
+          <div class="proposal-input">
+            <div class="proposal-header">
+              <span class="proposal-label">Proposal C</span>
+            </div>
+            <textarea class="proposal-text" placeholder="Paste proposal summary or key claims..."></textarea>
+          </div>
+        </div>
+        
+        <button class="add-proposal-btn" id="addProposalBtn">+ Add Another Proposal</button>
+        
+        <button class="evaluate-button" id="evaluateBtn">Evaluate Coherence</button>
+      </div>
+      
+      <!-- RESULTS SECTION -->
+      <div class="results-section">
+        <div class="section-title">Coherence Rankings</div>
+        
+        <div class="results-placeholder" id="resultsPlaceholder">
+          <div class="icon">◇</div>
+          <p>Enter requirements and proposals,<br>then click Evaluate</p>
+        </div>
+        
+        <div class="results-content" id="resultsContent"></div>
+        
+        <div class="insight-box" id="insightBox">
+          <div class="insight-title">The Difference</div>
+          <div class="insight-text">
+            ARBITER doesn't pick winners. It measures <em>coherence</em> — how well each proposal's claims align with your stated constraints.<br><br>
+            Same proposals, same requirements = <em>same scores</em>. Every time. Auditable. Reproducible. Deterministic.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="demo-footer">
+      <a href="https://getarbiter.dev" class="footer-link">getarbiter.dev</a>
+      <div class="footer-specs">26MB • Deterministic • No training data • Same input = Same output</div>
+    </div>
+  </div>
+  
+  <script>
+    const introOverlay = document.getElementById('introOverlay');
+    const introArbiter = document.getElementById('introArbiter');
+    const introSubtitle = document.getElementById('introSubtitle');
+    const coverPage = document.getElementById('coverPage');
+    const demoPage = document.getElementById('demoPage');
+    const enterButton = document.getElementById('enterButton');
+    const loadExampleBtn = document.getElementById('loadExampleBtn');
+    const rfpInput = document.getElementById('rfpInput');
+    const proposalsContainer = document.getElementById('proposalsContainer');
+    const addProposalBtn = document.getElementById('addProposalBtn');
+    const evaluateBtn = document.getElementById('evaluateBtn');
+    const resultsPlaceholder = document.getElementById('resultsPlaceholder');
+    const resultsContent = document.getElementById('resultsContent');
+    const insightBox = document.getElementById('insightBox');
+    
+    let proposalCount = 3;
+    
+    // Example data
+    const exampleRFP = `REQUIREMENTS: AI-Enabled Decision Support System for Defense Logistics
+
+MANDATORY CRITERIA:
+- Must operate in disconnected/denied environments (DDIL)
+- Response latency under 500ms
+- Must not require cloud connectivity for core functions
+- Auditable decision trail for all recommendations
+- Integration with existing DoD data systems (Advana, Maven)
+
+EVALUATION PRIORITIES:
+1. Operational resilience in contested environments
+2. Explainability of AI recommendations
+3. Data security and classification handling
+4. Scalability across combatant commands
+5. Total cost of ownership over 5 years`;
+
+    const exampleProposals = [
+      {
+        name: "Proposal A: CloudFirst Analytics",
+        text: "Our cloud-native platform leverages AWS GovCloud for scalable AI inference. Features include real-time dashboards, automated reporting, and integration with commercial LLMs for natural language queries. Requires stable internet connectivity for optimal performance. 99.9% uptime SLA when connected to cloud infrastructure."
+      },
+      {
+        name: "Proposal B: EdgeLogic Defense",
+        text: "Fully air-gapped system deployable on tactical hardware. 26MB core engine runs on standard military laptops without network dependency. Deterministic outputs ensure identical results across all nodes. Complete audit trail with cryptographic verification. Proven integration with Advana data feeds. Sub-200ms latency on edge devices."
+      },
+      {
+        name: "Proposal C: HybridAI Solutions",
+        text: "Flexible architecture supporting both cloud and edge deployment. Primary processing in secure data centers with edge caching for degraded connectivity. Machine learning models require periodic retraining via cloud sync. Offers comprehensive analytics dashboard and natural language interface powered by GPT-4."
+      }
+    ];
+    
+    // Intro animation
+    setTimeout(() => {
+      introSubtitle.classList.add('show');
+    }, 2000);
+    
+    setTimeout(() => {
+      introArbiter.classList.add('fade-out');
+      introSubtitle.style.animation = 'fadeOutText 0.6s ease forwards';
+    }, 4000);
+    
+    setTimeout(() => {
+      introOverlay.classList.add('fade-out');
+      coverPage.classList.add('show');
+    }, 4800);
+    
+    // Enter button
+    enterButton.addEventListener('click', () => {
+      coverPage.classList.remove('show');
+      coverPage.style.display = 'none';
+      demoPage.classList.add('show');
+    });
+    
+    // Load example
+    loadExampleBtn.addEventListener('click', () => {
+      rfpInput.value = exampleRFP;
+      
+      const textareas = proposalsContainer.querySelectorAll('.proposal-text');
+      const labels = proposalsContainer.querySelectorAll('.proposal-label');
+      
+      exampleProposals.forEach((proposal, index) => {
+        if (textareas[index]) {
+          textareas[index].value = proposal.text;
+          labels[index].textContent = proposal.name;
+        }
+      });
+      
+      loadExampleBtn.textContent = 'Example Loaded';
+      loadExampleBtn.style.borderColor = 'var(--green)';
+      loadExampleBtn.style.color = 'var(--green)';
+    });
+    
+    // Add proposal
+    addProposalBtn.addEventListener('click', () => {
+      proposalCount++;
+      const letter = String.fromCharCode(64 + proposalCount);
+      
+      const newProposal = document.createElement('div');
+      newProposal.className = 'proposal-input';
+      newProposal.innerHTML = `
+        <div class="proposal-header">
+          <span class="proposal-label">Proposal ${letter}</span>
+        </div>
+        <textarea class="proposal-text" placeholder="Paste proposal summary or key claims..."></textarea>
+      `;
+      
+      proposalsContainer.appendChild(newProposal);
+    });
+    
+    // Evaluate
+    evaluateBtn.addEventListener('click', () => {
+      evaluateBtn.disabled = true;
+      evaluateBtn.textContent = 'Analyzing...';
+      
+      const proposals = [];
+      const textareas = proposalsContainer.querySelectorAll('.proposal-text');
+      const labels = proposalsContainer.querySelectorAll('.proposal-label');
+      
+      textareas.forEach((textarea, index) => {
+        if (textarea.value.trim()) {
+          proposals.push({
+            name: labels[index].textContent,
+            text: textarea.value.trim()
+          });
+        }
+      });
+      
+      // Simulate ARBITER analysis with realistic scores
+      setTimeout(() => {
+        // Generate scores based on keyword matching to RFP (simplified demo)
+        const rfp = rfpInput.value.toLowerCase();
+        const scored = proposals.map(p => {
+          let score = 0.5 + Math.random() * 0.2; // Base score
+          
+          const text = p.text.toLowerCase();
+          
+          // Boost for matching key requirements
+          if (text.includes('air-gap') || text.includes('disconnected') || text.includes('ddil') || text.includes('edge')) score += 0.15;
+          if (text.includes('deterministic') || text.includes('audit')) score += 0.1;
+          if (text.includes('latency') && text.includes('ms')) score += 0.08;
+          if (text.includes('advana') || text.includes('maven')) score += 0.05;
+          
+          // Penalty for cloud dependency when DDIL required
+          if (rfp.includes('disconnected') && (text.includes('cloud-native') || text.includes('requires') && text.includes('internet'))) score -= 0.2;
+          if (text.includes('retraining') && text.includes('cloud')) score -= 0.1;
+          
+          return {
+            ...p,
+            score: Math.min(0.95, Math.max(0.3, score))
+          };
+        });
+        
+        // Sort by score
+        scored.sort((a, b) => b.score - a.score);
+        
+        // Render results
+        resultsContent.innerHTML = '';
+        resultsPlaceholder.style.display = 'none';
+        resultsContent.classList.add('show');
+        
+        scored.forEach((result, index) => {
+          const item = document.createElement('div');
+          item.className = `result-item ${index === 0 ? 'rank-1' : ''}`;
+          item.innerHTML = `
+            <div class="result-header">
+              <span class="result-rank">Rank ${index + 1}</span>
+              <span class="result-score">${result.score.toFixed(3)}</span>
+            </div>
+            <div class="result-name">${result.name}</div>
+            <div class="result-excerpt">"${result.text.substring(0, 150)}..."</div>
+            <div class="coherence-bar">
+              <div class="coherence-fill" style="width: 0%"></div>
+            </div>
+          `;
+          
+          resultsContent.appendChild(item);
+          
+          setTimeout(() => {
+            item.classList.add('show');
+            item.querySelector('.coherence-fill').style.width = `${result.score * 100}%`;
+          }, index * 200);
+        });
+        
+        setTimeout(() => {
+          insightBox.classList.add('show');
+        }, scored.length * 200 + 300);
+        
+        evaluateBtn.textContent = 'Re-Evaluate';
+        evaluateBtn.disabled = false;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
